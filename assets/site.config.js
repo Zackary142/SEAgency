@@ -16,11 +16,8 @@ window.SITE = {
        url     link to the product (optional; leave out until it is live)
      Leave the list empty to show "first products in the works" instead. */
   products: [
-    {
-      name: "Your first product",
-      summary: "Placeholder: replace this entry with a real app or website before launch.",
-      status: "In development",
-      tags: ["web app"]
-    }
+    /* Example:
+    { name: "Product name", summary: "What it does, in a sentence.",
+      status: "Live", tags: ["web app"], url: "https://example.com" } */
   ]
 };
