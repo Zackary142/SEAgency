@@ -9,6 +9,26 @@ document.title = document.body.dataset.page
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();
 
+/* Studio products, listed in site.config.js. */
+const productList = document.getElementById("products");
+if (productList && Array.isArray(SITE.products) && SITE.products.length) {
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "";
+  productList.innerHTML = SITE.products.map(p => {
+    const url = safeUrl(p.url);
+    const live = /^live$/i.test(p.status || "");
+    const title = url
+      ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(p.name)} <span class="arrow">&rarr;</span></a>`
+      : esc(p.name);
+    const tags = (p.tags || []).map(esc).join(" &middot; ");
+    return `<article class="product">
+      <div class="product-top"><h3>${title}</h3>${p.status ? `<span class="pill mono${live ? " live" : ""}">${esc(p.status)}</span>` : ""}</div>
+      <p>${esc(p.summary)}</p>
+      ${tags ? `<span class="mono">${tags}</span>` : ""}
+    </article>`;
+  }).join("");
+}
+
 /* Enquiry form is not wired up yet; it will post to SEAgency-API. */
 document.getElementById("enquiry")?.addEventListener("submit", e => {
   e.preventDefault();
