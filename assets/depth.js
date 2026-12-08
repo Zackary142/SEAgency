@@ -13,18 +13,36 @@
 
   if (still.matches || !backdrop) return;
 
+  /* Each layer gets its own transform, so the browser only moves composited
+     layers and never restyles the page. Depth = how far it moves per unit. */
+  const layers = [
+    [backdrop.querySelector(".glows"), -18, -60],
+    [backdrop.querySelector(".gridlines"), -8, -140],
+    [backdrop.querySelector(".forklines"), 10, -260]
+  ].filter(l => l[0]);
+  const log = document.querySelector(".hero-log .log");
+  const tilt = log && window.matchMedia("(min-width: 861px)");
+
   /* Ease the layers towards the pointer and scroll position each frame, so movement feels weighted. */
+  let maxScroll = 1;
+  const measure = () => { maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight); };
+  measure();
+  window.addEventListener("resize", measure, { passive: true });
+  window.addEventListener("load", measure);
+
   let tx = 0, ty = 0, x = 0, y = 0, sy = 0, frame = 0;
   const tick = () => {
     x += (tx - x) * 0.06;
     y += (ty - y) * 0.06;
-    const target = Math.min(window.scrollY / Math.max(1, document.body.scrollHeight - innerHeight), 1);
+    const target = Math.min(window.scrollY / maxScroll, 1);
     sy += (target - sy) * 0.12;
-    backdrop.style.setProperty("--mx", x.toFixed(3));
-    backdrop.style.setProperty("--my", y.toFixed(3));
-    backdrop.style.setProperty("--sy", sy.toFixed(4));
-    root.style.setProperty("--hx", x.toFixed(3));
-    root.style.setProperty("--hy", y.toFixed(3));
+    for (const [el, pointer, scroll] of layers) {
+      el.style.transform = `translate3d(${(x * pointer).toFixed(2)}px,${(y * pointer + sy * scroll).toFixed(2)}px,0)`;
+    }
+    if (tilt?.matches && window.scrollY < innerHeight) {
+      log.style.setProperty("--hx", x.toFixed(3));
+      log.style.setProperty("--hy", y.toFixed(3));
+    }
     frame = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(target - sy) > 0.001 ? requestAnimationFrame(tick) : 0;
   };
   const wake = () => { if (!frame) frame = requestAnimationFrame(tick); };
