@@ -11,11 +11,26 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/styles.css?v=16">
+<link rel="stylesheet" href="assets/depth.css?v=1">
 <script src="assets/theme.js?v=1"></script>
 <script src="assets/site.config.js?v=6"></script>
 <script src="assets/main.js?v=6" defer></script>
+<script src="assets/depth.js?v=1" defer></script>
 </head>
-<body>
+<body class="home">
+<div class="backdrop" aria-hidden="true">
+  <div class="glows"><div class="glow a"></div><div class="glow b"></div><div class="glow c"></div></div>
+  <div class="gridlines"></div>
+  <svg class="forklines" viewBox="0 0 600 760">
+    <path class="m" d="M420 0V760"/>
+    <path class="f" d="M420 90C420 170 540 170 540 250V420C540 500 420 500 420 580"/>
+    <path class="f" d="M420 300C420 360 300 360 300 420V640C300 700 420 700 420 760"/>
+    <circle class="m" cx="420" cy="90" r="6"/><circle class="f" cx="540" cy="250" r="6"/><circle class="f" cx="540" cy="420" r="6"/>
+    <circle class="m" cx="420" cy="580" r="6"/><circle class="f" cx="300" cy="420" r="6"/><circle class="f" cx="300" cy="560" r="6"/>
+  </svg>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+</div>
 <header class="wrap">
   <div class="top">
     <a class="brand" href="#">
