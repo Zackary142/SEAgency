@@ -105,6 +105,17 @@ section{padding-block:96px}
 .service h3{font-size:1.25rem}
 .service p{color:var(--muted)}
 .service .mono{color:var(--faint)}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.product{display:grid;gap:10px;align-content:start;padding:24px;background:var(--raised);border:1px solid var(--rule);border-radius:6px}
+.product-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.product h3{font-size:1.25rem;line-height:1.25}
+.product h3 a{color:inherit;text-decoration:none}
+.product h3 a:hover{color:var(--accent)}
+.product p{color:var(--muted)}
+.product .mono{color:var(--faint)}
+.product .pill{font-size:.75rem;white-space:nowrap;color:var(--faint);border:1px solid var(--rule);border-radius:3px;padding:2px 8px}
+.product .pill.live{color:var(--accent);border-color:var(--accent)}
+.products-empty{color:var(--muted)}
 
 /* process: the fork line as a rail */
 .steps{list-style:none;margin:0;padding:0;position:relative}
@@ -433,7 +444,7 @@ footer{padding-block:40px 56px;color:var(--muted);font-size:.92rem}
   .sec-head{margin-bottom:40px;max-width:60ch}
 }
 @media (max-width:640px){
-  .services,.ws-points,.facts,form{grid-template-columns:minmax(0,1fr)}
+  .services,.products,.ws-points,.facts,form{grid-template-columns:minmax(0,1fr)}
   .roles{grid-template-columns:minmax(0,1fr)}
   .role + .role{border-left:0;border-top:1px solid var(--rule)}
   .top nav .hide-sm{display:none}
