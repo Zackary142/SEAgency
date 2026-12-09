@@ -16,6 +16,13 @@ window.SITE = {
        url     link to the product (optional; leave out until it is live)
      Leave the list empty to show "first products in the works" instead. */
   products: [
+    {
+      name: "Landlord Section 8",
+      summary: "A tool that helps landlords prepare Section 8 notices to regain possession of a property.",
+      status: "In development",
+      tags: ["landlords", "web app"],
+      url: "https://zackary142.github.io/Landlord_Sec_8/"
+    }
     /* Example:
     { name: "Product name", summary: "What it does, in a sentence.",
       status: "Live", tags: ["web app"], url: "https://example.com" } */
