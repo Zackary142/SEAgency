@@ -116,6 +116,22 @@ section{padding-block:96px}
 .product .pill{font-size:.75rem;white-space:nowrap;color:var(--faint);border:1px solid var(--rule);border-radius:3px;padding:2px 8px}
 .product .pill.live{color:var(--accent);border-color:var(--accent)}
 .products-empty{color:var(--muted)}
+.product.has-preview{grid-column:1 / -1}
+.preview{margin-top:8px;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--sunken)}
+.preview-bar{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--rule);background:var(--raised)}
+.preview-bar .dots{display:flex;gap:6px;flex:none}
+.preview-bar .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)}
+.preview-url{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--faint);text-align:center}
+.preview-bar a{color:var(--accent);text-decoration:none;flex:none}
+.preview-bar a:hover{text-decoration:underline}
+.preview-screen{position:relative;height:320px;overflow:hidden}
+.preview-screen iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff;pointer-events:none;opacity:0;transition:opacity .4s}
+.preview.loaded iframe{opacity:1}
+.preview.active iframe{pointer-events:auto}
+.preview-cover{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:16px;border:0;background:linear-gradient(transparent 60%,color-mix(in srgb,var(--paper) 55%,transparent));color:var(--ink);cursor:pointer;font:inherit}
+.preview-cover span{padding:6px 12px;border-radius:999px;background:var(--raised);border:1px solid var(--rule);opacity:.92}
+.preview-cover:hover span,.preview-cover:focus-visible span{border-color:var(--accent);color:var(--accent)}
+.preview.active .preview-cover{display:none}
 
 /* process: the fork line as a rail */
 .steps{list-style:none;margin:0;padding:0;position:relative}
