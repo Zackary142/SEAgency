@@ -38,6 +38,53 @@ if (productList && Array.isArray(SITE.products) && SITE.products.length) {
   setUpPreviews(productList);
 }
 
+/* Keep a preview's scrolling inside its frame. Browsers let a framed page's
+   scrollIntoView() and #links scroll this page too, which made it jump. Our
+   products share this site's address, so we can reach into the frame and
+   scroll only the frame instead; for any other site this quietly does nothing. */
+function containScrolling(frame) {
+  let win, doc;
+  try { win = frame.contentWindow; doc = win.document; doc.documentElement; } catch { return; }
+  if (!doc || win.__patchwickContained) return;
+  win.__patchwickContained = true;
+  doc.documentElement.style.overscrollBehavior = "contain";
+
+  const scrollWithin = (el, opts) => {
+    const o = typeof opts === "object" && opts ? opts : { block: opts === false ? "end" : "start" };
+    const r = el.getBoundingClientRect();
+    const h = win.innerHeight;
+    let top = r.top + win.scrollY;
+    const block = o.block || "start";
+    if (block === "center") top -= (h - r.height) / 2;
+    else if (block === "end") top -= h - r.height;
+    else if (block === "nearest") {
+      if (r.top >= 0 && r.bottom <= h) return;
+      if (r.bottom > h) top -= h - r.height;
+    }
+    win.scrollTo({ top: Math.max(0, top), behavior: o.behavior === "smooth" ? "smooth" : "auto" });
+  };
+  win.Element.prototype.scrollIntoView = function (opts) { scrollWithin(this, opts); };
+
+  const focus = win.HTMLElement.prototype.focus;
+  win.HTMLElement.prototype.focus = function (opts) {
+    focus.call(this, { ...(opts || {}), preventScroll: true });
+    if (!(opts && opts.preventScroll)) scrollWithin(this, { block: "nearest" });
+  };
+
+  doc.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("a[href*='#']");
+    if (!a || e.defaultPrevented || a.target === "_blank") return;
+    const url = new URL(a.href, win.location.href);
+    if (url.origin + url.pathname !== win.location.origin + win.location.pathname || !url.hash) return;
+    const id = decodeURIComponent(url.hash.slice(1));
+    const target = doc.getElementById(id) || doc.getElementsByName(id)[0];
+    e.preventDefault();
+    if (target) scrollWithin(target, { block: "start", behavior: "smooth" });
+    else win.scrollTo({ top: 0, behavior: "smooth" });
+    try { win.history.pushState(null, "", url.hash); } catch {}
+  }, true);
+}
+
 /* Live previews: the product's real site in a frame, drawn at a desktop or
    phone width and scaled down to fit the card. It only loads when the card is
    near the screen, and it ignores the mouse until clicked so it never steals
@@ -66,7 +113,7 @@ function setUpPreviews(scope) {
     frame.loading = "lazy";
     frame.tabIndex = -1;
     frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups");
-    frame.addEventListener("load", () => box.classList.add("loaded"));
+    frame.addEventListener("load", () => { box.classList.add("loaded"); containScrolling(frame); });
     screen.prepend(frame);
     fit(screen);
   };
@@ -85,6 +132,17 @@ function setUpPreviews(scope) {
       screen.querySelector("iframe").focus();
     });
   });
+  /* Fallback for sites we cannot patch: while someone is using a preview,
+     undo any page scroll that did not come from them scrolling the page. */
+  let userScrollAt = 0, lockY = window.scrollY;
+  const markUser = () => { userScrollAt = performance.now(); };
+  ["wheel", "touchmove", "keydown", "pointerdown"].forEach(t => window.addEventListener(t, markUser, { passive: true }));
+  window.addEventListener("scroll", () => {
+    const using = [...boxes].some(box => box.classList.contains("active") && box.contains(document.activeElement));
+    if (using && performance.now() - userScrollAt > 400) window.scrollTo(0, lockY);
+    else lockY = window.scrollY;
+  }, { passive: true });
+
   /* Clicking anywhere else hands the mouse back to the page. */
   document.addEventListener("pointerdown", e => {
     boxes.forEach(box => {
