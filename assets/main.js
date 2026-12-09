@@ -21,12 +21,80 @@ if (productList && Array.isArray(SITE.products) && SITE.products.length) {
       ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(p.name)} <span class="arrow">&rarr;</span></a>`
       : esc(p.name);
     const tags = (p.tags || []).map(esc).join(" &middot; ");
-    return `<article class="product">
+    const host = url ? new URL(url).host + new URL(url).pathname.replace(/\/$/, "") : "";
+    const preview = url && p.preview ? `<div class="preview" data-src="${esc(url)}">
+        <div class="preview-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="preview-url mono">${esc(host)}</span><a class="mono" href="${esc(url)}" target="_blank" rel="noopener">Open &nearr;</a></div>
+        <div class="preview-screen">
+          <button type="button" class="preview-cover"><span class="mono">Click to try it here</span></button>
+        </div>
+      </div>` : "";
+    return `<article class="product${preview ? " has-preview" : ""}">
       <div class="product-top"><h3>${title}</h3>${p.status ? `<span class="pill mono${live ? " live" : ""}">${esc(p.status)}</span>` : ""}</div>
       <p>${esc(p.summary)}</p>
       ${tags ? `<span class="mono">${tags}</span>` : ""}
+      ${preview}
     </article>`;
   }).join("");
+  setUpPreviews(productList);
+}
+
+/* Live previews: the product's real site in a frame, drawn at a desktop or
+   phone width and scaled down to fit the card. It only loads when the card is
+   near the screen, and it ignores the mouse until clicked so it never steals
+   the page's scrolling. */
+function setUpPreviews(scope) {
+  const boxes = scope.querySelectorAll(".preview");
+  if (!boxes.length) return;
+  const fit = screen => {
+    const frame = screen.querySelector("iframe");
+    if (!frame) return;
+    const w = screen.clientWidth;
+    const phone = w < 520;
+    const vw = phone ? 390 : 1280, vh = phone ? 640 : 800;
+    const scale = w / vw;
+    frame.style.width = `${vw}px`;
+    frame.style.height = `${vh}px`;
+    frame.style.transform = `scale(${scale})`;
+    screen.style.height = `${Math.round(vh * scale)}px`;
+  };
+  const load = box => {
+    const screen = box.querySelector(".preview-screen");
+    if (screen.querySelector("iframe")) return;
+    const frame = document.createElement("iframe");
+    frame.src = box.dataset.src;
+    frame.title = `Live preview of ${box.dataset.src}`;
+    frame.loading = "lazy";
+    frame.tabIndex = -1;
+    frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups");
+    frame.addEventListener("load", () => box.classList.add("loaded"));
+    screen.prepend(frame);
+    fit(screen);
+  };
+  const ro = new ResizeObserver(entries => entries.forEach(e => fit(e.target)));
+  const io = "IntersectionObserver" in window
+    ? new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { load(e.target); io.unobserve(e.target); } }), { rootMargin: "400px 0px" })
+    : null;
+  boxes.forEach(box => {
+    const screen = box.querySelector(".preview-screen");
+    ro.observe(screen);
+    io ? io.observe(box) : load(box);
+    box.querySelector(".preview-cover").addEventListener("click", () => {
+      load(box);
+      box.classList.add("active");
+      screen.querySelector("iframe").tabIndex = 0;
+      screen.querySelector("iframe").focus();
+    });
+  });
+  /* Clicking anywhere else hands the mouse back to the page. */
+  document.addEventListener("pointerdown", e => {
+    boxes.forEach(box => {
+      if (!box.contains(e.target)) {
+        box.classList.remove("active");
+        const f = box.querySelector("iframe");
+        if (f) f.tabIndex = -1;
+      }
+    });
+  });
 }
 
 /* Enquiry form is not wired up yet; it will post to SEAgency-API. */
